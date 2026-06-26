@@ -10,14 +10,21 @@ export interface AuthenticatedRequest extends Request {
 function validateToken(token: string): boolean {
   try {
     const decoded = Buffer.from(token, 'base64').toString('utf-8');
-    const parts = decoded.split(':');
-    if (parts.length < 3) return false;
-    // Check that it contains our secret
-    if (parts[2] !== AUTH_TOKEN_SECRET) return false;
+    const lastColonIdx = decoded.lastIndexOf(':');
+    if (lastColonIdx === -1) return false;
+    const secret = decoded.substring(lastColonIdx + 1);
+
+    const secondLastColonIdx = decoded.lastIndexOf(':', lastColonIdx - 1);
+    if (secondLastColonIdx === -1) return false;
+    const timestampStr = decoded.substring(secondLastColonIdx + 1, lastColonIdx);
+
+    const username = decoded.substring(0, secondLastColonIdx);
+
+    if (secret !== AUTH_TOKEN_SECRET) return false;
 
     // Enforce 12-hour expiration for admin
-    if (parts[0] === 'admin') {
-      const timestamp = parseInt(parts[1], 10);
+    if (username === 'admin') {
+      const timestamp = parseInt(timestampStr, 10);
       if (isNaN(timestamp)) return false;
       const twelveHoursMs = 12 * 60 * 60 * 1000;
       if (Date.now() - timestamp > twelveHoursMs) {
@@ -40,8 +47,9 @@ export function authMiddleware(req: AuthenticatedRequest, res: Response, next: N
 
   try {
     const decoded = Buffer.from(token, 'base64').toString('utf-8');
-    const parts = decoded.split(':');
-    req.username = parts[0];
+    const lastColonIdx = decoded.lastIndexOf(':');
+    const secondLastColonIdx = decoded.lastIndexOf(':', lastColonIdx - 1);
+    req.username = decoded.substring(0, secondLastColonIdx);
   } catch {
     // Ignore
   }
@@ -52,6 +60,13 @@ export function authMiddleware(req: AuthenticatedRequest, res: Response, next: N
 export function adminOnly(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   if (req.username !== 'admin') {
     return res.status(403).json({ error: 'Forbidden: Admin access required' });
+  }
+  next();
+}
+
+export function managerOrAdminOnly(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  if (req.username !== 'admin' && !(req.username && req.username.startsWith('manager:'))) {
+    return res.status(403).json({ error: 'Forbidden: Manager or Admin access required' });
   }
   next();
 }

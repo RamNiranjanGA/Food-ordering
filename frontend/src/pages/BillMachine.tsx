@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BillData, OrderWithItems } from '@/types';
 import { 
   Printer, 
@@ -160,6 +161,9 @@ const compileReceipt = (bill: any, showGST: boolean): Uint8Array => {
 };
 
 export default function BillMachinePage() {
+  const navigate = useNavigate();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const [bills, setBills] = useState<(BillData & { order: OrderWithItems })[]>([]);
   const [selectedBill, setSelectedBill] = useState<(BillData & { order: OrderWithItems }) | null>(null);
   const [loading, setLoading] = useState(true);
@@ -367,8 +371,22 @@ export default function BillMachinePage() {
   const pastBills = bills.filter(b => !isToday(b.createdAt));
 
   useEffect(() => {
-    const fetchBills = async () => {
+    const checkUserAndFetchBills = async () => {
       try {
+        const authRes = await fetch('/api/auth/check', { credentials: 'include' });
+        if (authRes.ok) {
+          const authData = await authRes.json();
+          if (authData.username === 'admin') {
+            setIsAdmin(true);
+          } else {
+            navigate('/dashboard', { replace: true });
+            return;
+          }
+        } else {
+          navigate('/login', { replace: true });
+          return;
+        }
+
         const res = await fetch('/api/bills');
         if (res.ok) {
           const data = await res.json();
@@ -393,11 +411,12 @@ export default function BillMachinePage() {
       } catch (err) {
         console.error('Failed to fetch bills', err);
       } finally {
+        setAuthLoading(false);
         setLoading(false);
       }
     };
-    fetchBills();
-  }, []);
+    checkUserAndFetchBills();
+  }, [navigate]);
 
   const handleTabChange = (tab: 'today' | 'past') => {
     setActiveTab(tab);
@@ -431,7 +450,7 @@ export default function BillMachinePage() {
     b.order.table.tableNumber.toString().includes(searchTerm)
   );
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="p-8 flex justify-center bg-gray-50 min-h-screen items-center">
         <Activity className="animate-spin text-red-600" size={32} />

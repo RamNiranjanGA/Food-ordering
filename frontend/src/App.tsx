@@ -17,10 +17,12 @@ import History from './pages/History';
 import AdminQR from './pages/AdminQR';
 import AdminMenu from './pages/AdminMenu';
 import AdminWaiters from './pages/AdminWaiters';
+import AdminManagers from './pages/AdminManagers';
 import BillMachine from './pages/BillMachine';
 import AdminLayout from './components/dashboard/AdminLayout';
 import WaiterLayout from './components/dashboard/WaiterLayout';
 import Checkout from './pages/Checkout';
+import ManagerLogin from './pages/ManagerLogin';
 import { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 
@@ -41,8 +43,8 @@ function ProtectedRoute({ children }: ProtectedRouteProps) {
           const data = await res.json();
           if (!data.authenticated) {
             setStatus('unauthenticated');
-          } else if (data.username === 'admin') {
-            // Admin is logged in — redirect them away from the waiter portal
+          } else if (data.username === 'admin' || data.username?.startsWith('manager:')) {
+            // Admin or Manager is logged in — redirect them away from the waiter portal
             setStatus('admin');
           } else {
             setStatus('waiter');
@@ -87,7 +89,7 @@ function AdminRoute({ children }: AdminRouteProps) {
           const data = await res.json();
           if (!data.authenticated) {
             setStatus('unauthenticated');
-          } else if (data.username === 'admin') {
+          } else if (data.username === 'admin' || data.username?.startsWith('manager:')) {
             setStatus('admin');
           } else {
             // A waiter is logged in — redirect them to their own dashboard
@@ -131,6 +133,7 @@ export default function App() {
 
         {/* Auth Routes */}
         <Route path="/login" element={<Login />} />
+        <Route path="/manager-login" element={<ManagerLogin />} />
         <Route path="/waiter-login" element={<WaiterLogin />} />
 
         {/* ── Waiter Routes (amber-themed WaiterLayout) ───────────────── */}
@@ -163,6 +166,7 @@ export default function App() {
           <Route path="/admin/qr" element={<AdminQR />} />
           <Route path="/admin/menu" element={<AdminMenu />} />
           <Route path="/admin/waiters" element={<AdminWaiters />} />
+          <Route path="/admin/managers" element={<AdminManagers />} />
         </Route>
 
         {/* Fallback route */}

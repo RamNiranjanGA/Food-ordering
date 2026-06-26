@@ -46,12 +46,14 @@ export interface OrderWithItems {
   total: number;
   notes: string | null;
   phone_number?: string | null;
+  chair_number?: string | null;
   createdAt: string;
   updatedAt: string;
   table: {
     id: string;
     tableNumber: number;
     slug: string;
+    assignedWaiterId?: string | null;
   };
   items: {
     id: string;

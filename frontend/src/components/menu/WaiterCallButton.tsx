@@ -3,9 +3,10 @@ import { Bell, CheckCircle2 } from 'lucide-react';
 
 interface Props {
   tableId: string; // The slug like 'table-1'
+  className?: string;
 }
 
-export function WaiterCallButton({ tableId }: Props) {
+export function WaiterCallButton({ tableId, className = '' }: Props) {
   const [calling, setCalling] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -30,12 +31,24 @@ export function WaiterCallButton({ tableId }: Props) {
     <button 
       onClick={handleCall}
       disabled={calling || success}
-      className={`fixed right-4 md:right-[calc(50vw-224px+16px)] bottom-24 p-3 rounded-full shadow-lg z-20 flex items-center justify-center transition-all ${
-        success ? 'bg-green-500 text-white w-12 h-12' : 'bg-white text-gray-800 border border-gray-200 hover:bg-gray-50 w-12 h-12'
-      }`}
+      className={`flex items-center justify-center gap-1.5 py-1.5 px-3.5 rounded-xl shadow-sm transition-all font-extrabold text-[11px] border active:scale-95 ${
+        success 
+          ? 'bg-green-600 border-green-600 text-white animate-bounce' 
+          : 'bg-white hover:bg-red-50 text-red-600 border-red-200 hover:border-red-300'
+      } ${className}`}
       aria-label="Call Waiter"
     >
-      {success ? <CheckCircle2 size={24} /> : <Bell size={24} className={calling ? 'animate-pulse' : ''} />}
+      {success ? (
+        <>
+          <CheckCircle2 size={13} />
+          <span>Summoned!</span>
+        </>
+      ) : (
+        <>
+          <Bell size={13} className={calling ? 'animate-pulse' : ''} />
+          <span>{calling ? 'Calling...' : 'Call Waiter'}</span>
+        </>
+      )}
     </button>
   );
 }

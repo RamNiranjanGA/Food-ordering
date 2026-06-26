@@ -1,0 +1,314 @@
+2026-06-12T13:45:19.381Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T13:45:21.066Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T13:45:21.066Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T13:45:21.067Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T13:45:22.434Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 2
+2026-06-12T13:45:22.435Z - mergeAndGetCustomerBill final orders count: 2
+2026-06-12T13:45:25.954Z - tableCheckout exception - message: Cannot read properties of undefined (reading 'tableId'), stack: TypeError: Cannot read properties of undefined (reading 'tableId')
+    at <anonymous> (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:250:34)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Proxy._transactionWithCallback (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:79:4800)
+    at async mergeAndGetCustomerBill (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:201:22)
+    at async tableCheckout (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:798:18)
+2026-06-12T13:47:26.716Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T13:47:26.868Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T13:47:26.869Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T13:47:26.872Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T13:47:27.053Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T13:47:27.148Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 2
+2026-06-12T13:47:27.149Z - mergeAndGetCustomerBill final orders count: 2
+2026-06-12T13:47:27.317Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T13:47:27.318Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T13:47:27.318Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T13:47:27.724Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 2
+2026-06-12T13:47:27.725Z - mergeAndGetCustomerBill final orders count: 2
+2026-06-12T13:47:29.804Z - tableCheckout success - generated bill: cmqaz3qdk0004c4uuj3h3ddyq
+2026-06-12T13:47:30.200Z - tableCheckout exception - message: 
+Invalid `tx.bill.delete()` invocation in
+F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:210:21
+
+  207 });
+  208 
+  209 // Delete source bill and order
+→ 210 await tx.bill.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete., stack: PrismaClientKnownRequestError: 
+Invalid `tx.bill.delete()` invocation in
+F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:210:21
+
+  207 });
+  208 
+  209 // Delete source bill and order
+→ 210 await tx.bill.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+    at zr.handleRequestError (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:8286)
+    at zr.handleAndLogRequestError (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:7581)
+    at zr.request (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:7288)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:79:6862)
+    at async <anonymous> (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:210:7)
+    at async Proxy._transactionWithCallback (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:79:4800)
+    at async mergeAndGetCustomerBill (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:201:22)
+    at async tableCheckout (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:804:18)
+2026-06-12T13:57:05.339Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T13:57:05.353Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T13:57:05.510Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T13:57:05.515Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T13:57:05.518Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T13:57:05.901Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 2
+2026-06-12T13:57:05.903Z - mergeAndGetCustomerBill final orders count: 2
+2026-06-12T13:57:07.008Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T13:57:07.010Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T13:57:07.013Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T13:57:07.423Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 2
+2026-06-12T13:57:07.427Z - mergeAndGetCustomerBill final orders count: 2
+2026-06-12T13:57:09.570Z - tableCheckout success - generated bill: cmqaz3qdk0004c4uuj3h3ddyq
+2026-06-12T13:57:10.126Z - tableCheckout exception - message: 
+Invalid `tx.bill.delete()` invocation in
+F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:217:21
+
+  214 });
+  215 
+  216 // Delete source bill and order
+→ 217 await tx.bill.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete., stack: PrismaClientKnownRequestError: 
+Invalid `tx.bill.delete()` invocation in
+F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:217:21
+
+  214 });
+  215 
+  216 // Delete source bill and order
+→ 217 await tx.bill.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+    at zr.handleRequestError (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:8286)
+    at zr.handleAndLogRequestError (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:7581)
+    at zr.request (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:69:7288)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:79:6862)
+    at async <anonymous> (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:217:7)
+    at async Proxy._transactionWithCallback (F:\ertyu\hotel\food_order_system\backend\src\generated\prisma\runtime\client.js:79:4800)
+    at async mergeAndGetCustomerBill (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:201:22)
+    at async tableCheckout (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:811:18)
+2026-06-12T14:11:18.358Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T14:11:18.381Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T14:11:19.842Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T14:11:19.844Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T14:11:19.851Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T14:11:19.869Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T14:11:19.870Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T14:11:19.872Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T14:11:21.227Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 0
+2026-06-12T14:11:21.430Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 0
+2026-06-12T14:11:21.531Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-12T14:11:21.533Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-12T14:11:21.536Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-12T14:11:21.555Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async tableCheckout (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-12T14:11:21.853Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-12T14:11:21.855Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-12T14:11:21.857Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-12T14:11:21.860Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async tableCheckout (F:\ertyu\hotel\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-12T14:20:42.825Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T14:20:42.849Z - tableCheckout start - tableId: table-1, email: hariraj1389@gmail.com, phone: undefined
+2026-06-12T14:20:43.086Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T14:20:43.089Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T14:20:43.092Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T14:20:43.103Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-12T14:20:43.105Z - tableCheckout calling mergeAndGetCustomerBill - email: hariraj1389@gmail.com, phone: null
+2026-06-12T14:20:43.107Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: hariraj1389@gmail.com
+2026-06-12T14:20:43.612Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 1
+2026-06-12T14:20:43.613Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-12T14:20:43.622Z - mergeAndGetCustomerBill cleanEmail: hariraj1389@gmail.com found orders: 1
+2026-06-12T14:20:43.640Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-12T14:20:45.132Z - tableCheckout success - generated bill: cmqb0kgy40003q0uunb7ym888
+2026-06-12T14:20:45.136Z - tableCheckout success - generated bill: cmqb0kgy40003q0uunb7ym888
+2026-06-21T07:09:10.883Z - tableCheckout start - tableId: cmpwmf92v0001zguu6aha992x, email: undefined, phone: null
+2026-06-21T07:09:11.064Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-21T07:09:11.670Z - tableCheckout fallback found active order - id: cmqnfwpdz0000ds93sl7oogdp, email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-21T07:09:11.670Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-21T07:09:11.674Z - mergeAndGetCustomerBill start - phone: Guest, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-21T07:09:11.999Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-21T07:09:12.000Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-21T07:09:14.845Z - tableCheckout success - generated bill: cmqng3wnb0005ds93jv7n4kqh
+2026-06-21T07:09:18.081Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-21T07:09:18.086Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-21T07:09:18.727Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-21T07:09:18.728Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-21T07:09:18.729Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-21T07:09:18.731Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-21T07:09:18.731Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-21T07:09:18.733Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-21T07:09:19.846Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-21T07:09:19.847Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-21T07:09:19.851Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-21T07:09:19.852Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-21T07:09:22.525Z - tableCheckout success - generated bill: cmqng3wnb0005ds93jv7n4kqh
+2026-06-21T07:09:22.528Z - tableCheckout success - generated bill: cmqng3wnb0005ds93jv7n4kqh
+2026-06-21T07:18:53.434Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-21T07:18:53.582Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-21T07:18:53.583Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-21T07:18:53.585Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-21T07:18:54.233Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-21T07:18:54.606Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-21T07:18:54.607Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-21T07:18:54.608Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-21T07:18:54.641Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-21T07:18:54.656Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-21T07:18:54.802Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-21T07:18:54.802Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-21T07:18:54.803Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-21T07:18:55.081Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-21T07:18:55.368Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-21T07:18:55.370Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-21T07:18:55.371Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-21T07:18:55.374Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:35:44.034Z - tableCheckout start - tableId: cmpwmf92v0001zguu6aha992x, email: undefined, phone: null
+2026-06-24T14:35:44.212Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:35:44.372Z - tableCheckout fallback found active order - id: cmqs5dup900008w933blokwte, email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-24T14:35:44.373Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-24T14:35:44.375Z - mergeAndGetCustomerBill start - phone: Guest, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:35:44.888Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-24T14:35:44.889Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-24T14:35:46.227Z - tableCheckout success - generated bill: cmqs6dc2h00038w93ws0kx2a4
+2026-06-24T14:35:46.263Z - tableCheckout start - tableId: cmpwmf92v0001zguu6aha992x, email: undefined, phone: null
+2026-06-24T14:35:46.383Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:35:46.504Z - tableCheckout fallback found active order - id: cmqs5dup900008w933blokwte, email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-24T14:35:46.504Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: Guest
+2026-06-24T14:35:46.505Z - mergeAndGetCustomerBill start - phone: Guest, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:35:47.486Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-24T14:35:47.487Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-24T14:35:48.532Z - tableCheckout success - generated bill: cmqs6dc2h00038w93ws0kx2a4
+2026-06-24T14:36:10.364Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:10.382Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:10.487Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:10.488Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:10.489Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:10.530Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:10.531Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:10.532Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:10.749Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:11.042Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:11.043Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:11.044Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:11.075Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:36:11.582Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:11.847Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:11.849Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:11.849Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:11.850Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:36:20.481Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:20.495Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:20.618Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:20.618Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:20.618Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:20.651Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:20.651Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:20.651Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:20.890Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:21.179Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:21.180Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:21.181Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:21.182Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:36:21.697Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:21.996Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:21.997Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:21.998Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:21.999Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:36:53.983Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:53.989Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:36:55.000Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:55.001Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:55.002Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:55.004Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:36:55.005Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:36:55.006Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:36:56.582Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:56.730Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:36:56.910Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:56.911Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:56.912Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:56.914Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:36:57.055Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:36:57.055Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:36:57.056Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:36:57.057Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:37:10.834Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:37:10.836Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T14:37:10.986Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:37:10.986Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:37:10.987Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:37:10.990Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T14:37:10.990Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T14:37:10.991Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T14:37:11.233Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:37:11.561Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:37:11.562Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:37:11.563Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:37:11.564Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T14:37:12.370Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 0
+2026-06-24T14:37:12.684Z - mergeAndGetCustomerBill fallback guest resolvedTableId: cmpwmf92v0001zguu6aha992x found orders: 0
+2026-06-24T14:37:12.685Z - mergeAndGetCustomerBill final orders count: 0
+2026-06-24T14:37:12.685Z - mergeAndGetCustomerBill error - orders count is 0
+2026-06-24T14:37:12.686Z - tableCheckout exception - message: Failed to generate bills, stack: Error: Failed to generate bills
+    at mergeAndGetCustomerBill (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:124:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async tableCheckout (D:\PROJECTS\food_order_system\food_order_system\backend\src\controllers\bills.controller.ts:855:18)
+2026-06-24T15:12:24.155Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T15:12:24.283Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T15:12:24.284Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T15:12:24.287Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T15:12:24.536Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-24T15:12:24.537Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-24T15:12:25.345Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-24T15:12:25.412Z - tableCheckout success - generated bill: cmqs7p5tx0002i893tlgzcc1e
+2026-06-24T15:12:25.490Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-24T15:12:25.491Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-24T15:12:25.492Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-24T15:12:25.758Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-24T15:12:25.759Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-24T15:12:26.659Z - tableCheckout success - generated bill: cmqs7p5tx0002i893tlgzcc1e
+2026-06-25T05:22:13.062Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-25T05:22:13.079Z - tableCheckout start - tableId: table-1, email: ramniranjan2211@gmail.com, phone: undefined
+2026-06-25T05:22:13.227Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-25T05:22:13.227Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-25T05:22:13.229Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-25T05:22:13.235Z - tableCheckout table found - id: cmpwmf92v0001zguu6aha992x
+2026-06-25T05:22:13.236Z - tableCheckout calling mergeAndGetCustomerBill - email: ramniranjan2211@gmail.com, phone: null
+2026-06-25T05:22:13.237Z - mergeAndGetCustomerBill start - phone: null, tableId: cmpwmf92v0001zguu6aha992x, targetOrderId: undefined, email: ramniranjan2211@gmail.com
+2026-06-25T05:22:13.662Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-25T05:22:13.663Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-25T05:22:15.363Z - tableCheckout success - generated bill: cmqt220ju0002l893t83kzdev
+2026-06-25T05:22:20.208Z - mergeAndGetCustomerBill cleanEmail: ramniranjan2211@gmail.com found orders: 1
+2026-06-25T05:22:20.209Z - mergeAndGetCustomerBill final orders count: 1
+2026-06-25T05:22:21.543Z - tableCheckout success - generated bill: cmqt220ju0002l893t83kzdev

@@ -16,27 +16,30 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
 
+    const trimmedUsername = username.trim().toLowerCase();
+    if (trimmedUsername !== 'admin') {
+      setError('This portal is for Admin login only. Please use the Manager or Waiter login portals instead.');
+      return;
+    }
+
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ username: 'admin' }),
       });
 
       if (res.ok) {
         const data = await res.json();
         if (data.otpRequired) {
           setOtpRequired(true);
-        } else {
-          // Direct login (like waiter testing)
-          navigate('/dashboard');
         }
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || 'Invalid credentials');
+        setError(data.error || 'Invalid admin credentials');
       }
     } catch (err) {
       setError('Login failed');
@@ -91,7 +94,7 @@ export default function LoginPage() {
             <>
               <form onSubmit={handleLogin} className="space-y-6">
                 {error && (
-                  <div className="p-3 bg-red-50 text-red-600 rounded-lg text-sm text-center">
+                  <div className="p-3.5 bg-red-50 text-red-700 border border-red-200 rounded-xl text-sm text-center font-medium leading-relaxed">
                     {error}
                   </div>
                 )}
@@ -113,23 +116,28 @@ export default function LoginPage() {
                   disabled={loading}
                   className="w-full bg-gray-900 text-white font-bold py-3.5 px-4 rounded-xl hover:bg-black transition-colors focus:outline-none disabled:opacity-70 font-semibold shadow-sm"
                 >
-                  {loading ? 'Sending Code...' : 'Get Login Code'}
+                  {loading ? 'Processing...' : 'Get Login Code'}
                 </button>
               </form>
 
-              <div className="mt-6 text-center border-t border-gray-100 pt-4 flex flex-col gap-2.5">
+              <div className="mt-6 text-center border-t border-gray-100 pt-4 flex flex-col gap-2">
+                <Link 
+                  to="/manager-login" 
+                  className="inline-flex items-center justify-center text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors py-1 hover:underline"
+                >
+                  Go to Manager Dashboard
+                </Link>
                 <Link 
                   to="/waiter-login" 
-                  className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors py-1 hover:underline"
+                  className="inline-flex items-center justify-center text-sm font-semibold text-amber-600 hover:text-amber-800 transition-colors py-1 hover:underline"
                 >
-                  <ArrowLeft size={14} />
-                  Back to Waiter Dashboard
+                  Go to Waiter Dashboard
                 </Link>
                 <Link 
                   to="/" 
-                  className="inline-flex items-center justify-center text-xs text-gray-400 hover:text-gray-600 transition-colors py-0.5"
+                  className="inline-flex items-center justify-center text-xs text-gray-400 hover:text-gray-600 transition-colors py-0.5 mt-2"
                 >
-                  Back to Home
+                  <ArrowLeft size={12} className="mr-1" /> Back to Home
                 </Link>
               </div>
             </>

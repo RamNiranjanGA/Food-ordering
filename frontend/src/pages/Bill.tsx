@@ -35,14 +35,16 @@ export default function BillPage() {
   // Discount state
   const [discountInput, setDiscountInput] = useState('0');
   const [copiedPayUrl, setCopiedPayUrl] = useState(false);
+  const [userRole, setUserRole] = useState<'admin' | 'waiter' | 'customer'>('customer');
 
   useEffect(() => {
     setIsClient(true);
     const fetchData = async () => {
       try {
-        const [billRes, menuRes] = await Promise.all([
+        const [billRes, menuRes, authRes] = await Promise.all([
           fetch(`/api/bills/${id}`),
-          fetch('/api/menu')
+          fetch('/api/menu'),
+          fetch('/api/auth/check')
         ]);
 
         if (billRes.ok) {
@@ -54,6 +56,17 @@ export default function BillPage() {
         if (menuRes.ok) {
           const menuData = await menuRes.json();
           setMenuCategories(menuData);
+        }
+
+        if (authRes.ok) {
+          const authData = await authRes.json();
+          if (authData.authenticated) {
+            if (authData.username === 'admin' || authData.username?.startsWith('manager:')) {
+              setUserRole('admin');
+            } else {
+              setUserRole('waiter');
+            }
+          }
         }
       } catch (err) {
         console.error('Failed to fetch data:', err);
@@ -382,9 +395,11 @@ export default function BillPage() {
               </PDFDownloadLink>
             )}
             
-            <Link to="/dashboard" className="w-full border border-gray-200 text-gray-700 font-medium py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition font-semibold">
-              <Home size={18} /> Back to Dashboard
-            </Link>
+            {userRole !== 'customer' && (
+              <Link to={userRole === 'waiter' ? '/waiter/orders' : '/dashboard'} className="w-full border border-gray-200 text-gray-700 font-medium py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-gray-50 transition font-semibold">
+                <Home size={18} /> Back to Dashboard
+              </Link>
+            )}
           </div>
         </div>
       </div>

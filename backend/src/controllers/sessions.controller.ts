@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { prisma } from '../lib/prisma.js';
 
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+
 // Background cleanup helper
 async function cleanupExpiredSessions() {
   try {
@@ -19,30 +21,71 @@ async function cleanupExpiredSessions() {
   }
 }
 
-export async function createSession(req: Request, res: Response) {
+/**
+ * Verify a Google ID token and extract the email.
+ * Uses Google's tokeninfo endpoint — no additional SDK required.
+ */
+async function verifyGoogleIdToken(idToken: string): Promise<{ email: string; name: string; picture: string } | null> {
   try {
-    const { phone, tableId } = req.body;
+    const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+    if (!resp.ok) {
+      console.error('Google tokeninfo returned non-OK:', resp.status);
+      return null;
+    }
+    const payload = await resp.json() as any;
 
-    if (!phone || !phone.trim() || !tableId) {
-      return res.status(400).json({ error: 'Mobile number and tableId are required' });
+    // Validate audience matches our client ID (if configured)
+    if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+      console.error('Google token audience mismatch:', payload.aud);
+      return null;
     }
 
-    const trimmedPhone = phone.trim();
-    // Validate phone: numeric digits only, between 7 and 15 digits
-    const phoneRegex = /^[0-9]{7,15}$/;
-    if (!phoneRegex.test(trimmedPhone)) {
-      return res.status(400).json({ error: 'Please enter a valid mobile number (digits only)' });
+    if (!payload.email || !payload.email_verified) {
+      console.error('Google token missing verified email');
+      return null;
     }
+
+    return {
+      email: payload.email as string,
+      name: (payload.name || payload.email) as string,
+      picture: (payload.picture || '') as string,
+    };
+  } catch (err) {
+    console.error('Failed to verify Google ID token:', err);
+    return null;
+  }
+}
+
+/**
+ * POST /api/sessions/google
+ * Accepts a Google ID token from the frontend, verifies it with Google,
+ * and creates/extends a customer session keyed on the verified email.
+ */
+export async function createGoogleSession(req: Request, res: Response) {
+  try {
+    const { idToken, tableId } = req.body;
+
+    if (!idToken || !tableId) {
+      return res.status(400).json({ error: 'idToken and tableId are required' });
+    }
+
+    // Verify the Google token
+    const googleUser = await verifyGoogleIdToken(idToken);
+    if (!googleUser) {
+      return res.status(401).json({ error: 'Invalid or expired Google token. Please try signing in again.' });
+    }
+
+    const email = googleUser.email.toLowerCase().trim();
 
     // Trigger cleanup asynchronously
     void cleanupExpiredSessions();
 
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
+    const expiresAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000); // 5 days
 
-    // Check if an active (non-expired) session already exists for this phone and table
+    // Check if an active (non-expired) session already exists for this email and table
     const existing = await prisma.customerSession.findFirst({
       where: {
-        phone: trimmedPhone,
+        email,
         tableId,
         expiresAt: {
           gt: new Date()
@@ -51,14 +94,16 @@ export async function createSession(req: Request, res: Response) {
     });
 
     if (existing) {
-      // Extend the existing session's lifespan by another 24 hours and return it (session recovery!)
+      // Extend the existing session
       const updated = await prisma.customerSession.update({
         where: { id: existing.id },
         data: { expiresAt }
       });
       return res.status(200).json({
         customerId: updated.id,
-        phone: updated.phone,
+        email: updated.email,
+        name: googleUser.name,
+        picture: googleUser.picture,
         tableId: updated.tableId,
         expiresAt: updated.expiresAt,
       });
@@ -67,7 +112,7 @@ export async function createSession(req: Request, res: Response) {
     // Create a new session
     const session = await prisma.customerSession.create({
       data: {
-        phone: trimmedPhone,
+        email,
         tableId,
         expiresAt,
       },
@@ -75,12 +120,14 @@ export async function createSession(req: Request, res: Response) {
 
     return res.status(201).json({
       customerId: session.id,
-      phone: session.phone,
+      email: session.email,
+      name: googleUser.name,
+      picture: googleUser.picture,
       tableId: session.tableId,
       expiresAt: session.expiresAt,
     });
   } catch (error) {
-    console.error('Failed to create customer session:', error);
+    console.error('Failed to create Google customer session:', error);
     return res.status(500).json({ error: 'Failed to create session' });
   }
 }
@@ -110,8 +157,8 @@ export async function verifySession(req: Request, res: Response) {
       return res.json({ valid: false });
     }
 
-    // Extend session by another 24 hours
-    const extendedExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    // Extend session by another 5 days
+    const extendedExpiresAt = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
     const updated = await prisma.customerSession.update({
       where: { id: customerId },
       data: { expiresAt: extendedExpiresAt },
@@ -121,7 +168,7 @@ export async function verifySession(req: Request, res: Response) {
       valid: true,
       session: {
         customerId: updated.id,
-        phone: updated.phone,
+        email: updated.email,
         tableId: updated.tableId,
       },
     });

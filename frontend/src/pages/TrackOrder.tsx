@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { OrderWithItems } from '@/types';
 import { useEventSource } from '@/hooks/useEventSource';
 import { CustomerUnavailabilityModal } from '@/components/menu/CustomerUnavailabilityModal';
-import { formatCurrency, ORDER_FLOW, TAX_RATE } from '@/lib/utils';
+import { formatCurrency, ORDER_FLOW, TAX_RATE, notifyCustomer } from '@/lib/utils';
 import { 
   ArrowLeft, 
   Clock, 
@@ -29,8 +29,34 @@ export default function TrackOrderPage() {
   const [markReceivedError, setMarkReceivedError] = useState('');
   const [menuItems, setMenuItems] = useState<any[]>([]);
   
+  // Track previous status for voice/visual notifications
+  const prevStatusRef = useRef<string | null>(null);
+  
   // Realtime updates via Server-Sent Events
   const { lastEvent } = useEventSource('/api/events');
+
+  // Request notifications permission on mount
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, []);
+
+  // Trigger notification when status changes
+  useEffect(() => {
+    if (order) {
+      if (prevStatusRef.current && prevStatusRef.current !== order.status) {
+        if (order.status === 'ACCEPTED') {
+          notifyCustomer("Your order has been accepted by the kitchen.");
+        } else if (order.status === 'PREPARING') {
+          notifyCustomer("Your food is preparing in the kitchen.");
+        } else if (order.status === 'READY') {
+          notifyCustomer("Your food is ready! Please confirm once it is served to your table.");
+        }
+      }
+      prevStatusRef.current = order.status;
+    }
+  }, [order]);
 
   const fetchOrder = useCallback(async () => {
     if (!orderId) return;

@@ -54,10 +54,11 @@ import {
 } from './controllers/bills.controller.js';
 import { getEvents } from './controllers/events.controller.js';
 import { getWaiters, createWaiter, deleteWaiter, resetWaiterPassword, renameWaiter, toggleWaiterAccess, getWaiterPerformance } from './controllers/waiters.controller.js';
-import { createSession, verifySession } from './controllers/sessions.controller.js';
+import { getManagers, createManager, deleteManager, resetManagerPassword, renameManager } from './controllers/managers.controller.js';
+import { createGoogleSession, verifySession } from './controllers/sessions.controller.js';
 
 // Middleware
-import { authMiddleware, adminOnly } from './middleware/auth.middleware.js';
+import { authMiddleware, adminOnly, managerOrAdminOnly } from './middleware/auth.middleware.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -87,33 +88,42 @@ app.get('/api/auth/check', authMiddleware, checkAuth);
 app.get('/api/auth/me', authMiddleware, getMe);
 app.patch('/api/auth/me', authMiddleware, updateMe);
 
-// Waiters (Admin only)
-app.get('/api/waiters', authMiddleware, adminOnly, getWaiters);
-app.post('/api/waiters', authMiddleware, adminOnly, createWaiter);
-app.delete('/api/waiters/:id', authMiddleware, adminOnly, deleteWaiter);
-app.patch('/api/waiters/:id/password', authMiddleware, adminOnly, resetWaiterPassword);
-app.patch('/api/waiters/:id/name', authMiddleware, adminOnly, renameWaiter);
-app.patch('/api/waiters/:id/access', authMiddleware, adminOnly, toggleWaiterAccess);
-app.get('/api/waiters/:id/performance', authMiddleware, adminOnly, getWaiterPerformance);
+// Waiters (Admin or Manager)
+app.get('/api/waiters', authMiddleware, managerOrAdminOnly, getWaiters);
+app.post('/api/waiters', authMiddleware, managerOrAdminOnly, createWaiter);
+app.delete('/api/waiters/:id', authMiddleware, managerOrAdminOnly, deleteWaiter);
+app.patch('/api/waiters/:id/password', authMiddleware, managerOrAdminOnly, resetWaiterPassword);
+app.patch('/api/waiters/:id/name', authMiddleware, managerOrAdminOnly, renameWaiter);
+app.patch('/api/waiters/:id/access', authMiddleware, managerOrAdminOnly, toggleWaiterAccess);
+app.get('/api/waiters/:id/performance', authMiddleware, managerOrAdminOnly, getWaiterPerformance);
+
+// Managers (Admin only)
+app.get('/api/managers', authMiddleware, adminOnly, getManagers);
+app.post('/api/managers', authMiddleware, adminOnly, createManager);
+app.delete('/api/managers/:id', authMiddleware, adminOnly, deleteManager);
+app.patch('/api/managers/:id/password', authMiddleware, adminOnly, resetManagerPassword);
+app.patch('/api/managers/:id/name', authMiddleware, adminOnly, renameManager);
 
 // Menu
 app.get('/api/menu', getMenu);
-app.post('/api/menu', authMiddleware, adminOnly, createMenuItem);
-app.patch('/api/menu/:id', authMiddleware, updateMenuItem);
-app.delete('/api/menu/:id', authMiddleware, adminOnly, deleteMenuItem);
+app.post('/api/menu', authMiddleware, managerOrAdminOnly, createMenuItem);
+app.patch('/api/menu/:id', authMiddleware, managerOrAdminOnly, updateMenuItem);
+app.delete('/api/menu/:id', authMiddleware, managerOrAdminOnly, deleteMenuItem);
 
 // Tables
 app.get('/api/tables', getTables);
 app.post('/api/tables/assign', authMiddleware, assignTables);
-app.post('/api/tables', authMiddleware, adminOnly, createTable);
-app.delete('/api/tables/:id', authMiddleware, adminOnly, deleteTable);
+app.post('/api/tables', authMiddleware, managerOrAdminOnly, createTable);
+app.delete('/api/tables/:id', authMiddleware, managerOrAdminOnly, deleteTable);
 app.post('/api/tables/:id/call-waiter', callWaiter);
 app.delete('/api/tables/:id/call-waiter', dismissWaiter);
 app.get('/api/qr/:id', getTableQR);
 
 // Sessions
-app.post('/api/sessions', createSession);
+app.post('/api/sessions/google', createGoogleSession);
 app.post('/api/sessions/verify', verifySession);
+// Legacy session endpoint — deprecated, kept for backward compat
+app.post('/api/sessions', (req, res) => res.status(410).json({ error: 'Phone sessions are no longer supported. Please use Google Sign-In.' }));
 
 // Orders
 app.post('/api/orders', createOrder);
@@ -128,16 +138,16 @@ app.post('/api/orders/:id/generate-bill', generateBillForOrder);
 app.post('/api/orders/:id/cancel', cancelOrder);
 app.post('/api/orders/:orderId/items/:itemId/replace', replaceCustomerOrderItem);
 
-// Bills (Admin only)
-app.post('/api/bills', authMiddleware, adminOnly, createBill);
-app.get('/api/bills', authMiddleware, adminOnly, getBills);
+// Bills (Admin or Manager)
+app.post('/api/bills', authMiddleware, managerOrAdminOnly, createBill);
+app.get('/api/bills', authMiddleware, managerOrAdminOnly, getBills);
 // NOTE: static routes must come before :id to avoid 'cleanup' being matched as an id
 app.delete('/api/bills/cleanup', authMiddleware, adminOnly, cleanupOldRecords);
 app.get('/api/bills/:id', getBillById);
-app.patch('/api/bills/:id', authMiddleware, adminOnly, updateBill);
+app.patch('/api/bills/:id', authMiddleware, managerOrAdminOnly, updateBill);
 app.delete('/api/bills/:id', authMiddleware, adminOnly, deleteBill);
 app.post('/api/bills/:id/pay', payBill);
-app.post('/api/bills/:id/items', authMiddleware, adminOnly, addExtraItemToBill);
+app.post('/api/bills/:id/items', authMiddleware, managerOrAdminOnly, addExtraItemToBill);
 app.post('/api/bills/merge', authMiddleware, mergeBillsManual);
 app.get('/api/tables/:tableId/orders', authMiddleware, getTableOrders);
 app.get('/api/customers/:mobile/bills', authMiddleware, getCustomerBills);
@@ -172,10 +182,16 @@ const runSchemaSyncMigration = async () => {
     const { prisma } = await import('./lib/prisma.js');
     console.log('🔧 Schema-sync: Adding missing columns and tables if not present...');
     await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS phone_number TEXT;`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS customer_email TEXT;`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS chair_number TEXT;`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "Bill"  ADD COLUMN IF NOT EXISTS phone_number TEXT;`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Bill"  ADD COLUMN IF NOT EXISTS customer_email TEXT;`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "Bill"  ADD COLUMN IF NOT EXISTS is_merged BOOLEAN DEFAULT FALSE;`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "Bill"  ADD COLUMN IF NOT EXISTS merged_bill_id TEXT;`);
     await prisma.$executeRawUnsafe(`ALTER TABLE "Bill"  ADD COLUMN IF NOT EXISTS group_id TEXT;`);
+    await prisma.$executeRawUnsafe(`ALTER TABLE "CustomerSession" ADD COLUMN IF NOT EXISTS email TEXT;`);
+    // Make old phone column nullable in case it still exists (transition safety)
+    await prisma.$executeRawUnsafe(`ALTER TABLE "CustomerSession" ALTER COLUMN phone DROP NOT NULL;`).catch(() => {});
 
     // Create new tables
     await prisma.$executeRawUnsafe(`
@@ -183,6 +199,7 @@ const runSchemaSyncMigration = async () => {
         id TEXT PRIMARY KEY,
         "tableId" TEXT NOT NULL,
         phone_number TEXT,
+        customer_email TEXT,
         "createdAt" TIMESTAMP DEFAULT NOW()
       );
     `);
@@ -216,12 +233,22 @@ const runSchemaSyncMigration = async () => {
       );
     `);
 
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "Manager" (
+        id TEXT PRIMARY KEY,
+        username TEXT UNIQUE NOT NULL,
+        "passwordHash" TEXT NOT NULL,
+        "displayName" TEXT,
+        "createdAt" TIMESTAMP DEFAULT NOW()
+      );
+    `);
+
     console.log('✅ Schema-sync: Columns and tables check completed.');
 
     // Regenerate Prisma client asynchronously
     const { exec } = await import('child_process');
     console.log('🔧 Regenerating Prisma Client...');
-    exec('npx prisma generate', { cwd: 'f:\\ertyu\\hotel\\food_order_system\\backend' }, (err, stdout, stderr) => {
+    exec('npx prisma generate', { cwd: process.cwd() }, (err, stdout, stderr) => {
       if (err) {
         console.error('❌ Failed to regenerate Prisma client:', err);
       } else {
@@ -382,76 +409,49 @@ const runStartersMigration = async () => {
 };
 runStartersMigration();
 
-// Backfill Migration: Automatically parse and backfill phone_number for any existing active orders/bills that have phone number in their notes or sessions
-const runPhoneBackfillMigration = async () => {
+// Email Backfill Migration: Populate customer_email on existing orders that have a customerId session
+const runEmailBackfillMigration = async () => {
   try {
     const { prisma } = await import('./lib/prisma.js');
-    
-    // Find all orders where phone_number is null
-    const ordersWithNullPhone = await prisma.order.findMany({
+
+    // Find orders that have a customerId but no customer_email yet
+    const ordersToBackfill = await prisma.order.findMany({
       where: {
-        phone_number: null,
+        customerId: { not: null },
+        customer_email: null,
       },
-      include: {
-        bill: true,
-      }
+      include: { bill: true },
     });
-    
-    if (ordersWithNullPhone.length > 0) {
-      console.log(`[Phone Migration] Found ${ordersWithNullPhone.length} orders with null phone_number. Attempting to backfill...`);
-      
-      for (const order of ordersWithNullPhone) {
-        let phone: string | null = null;
-        
-        // 1. Try resolving phone from customerId session
-        if (order.customerId) {
+
+    if (ordersToBackfill.length > 0) {
+      console.log(`[Email Migration] Found ${ordersToBackfill.length} orders to backfill customer_email.`);
+      for (const order of ordersToBackfill) {
+        if (!order.customerId) continue;
+        try {
           const session = await prisma.customerSession.findUnique({
             where: { id: order.customerId }
           });
-          if (session && session.phone) {
-            phone = session.phone.trim();
-          }
-        }
-        
-        // 2. Try parsing phone from notes with prefix
-        if (!phone && order.notes) {
-          const match = order.notes.match(/Phone:\s*([^\s|]+)/i);
-          if (match) {
-            phone = match[1].trim();
-          }
-        }
-        
-        // 3. Try parsing any 10-digit number from notes as fallback
-        if (!phone && order.notes) {
-          const matchDigits = order.notes.match(/\b\d{10}\b/);
-          if (matchDigits) {
-            phone = matchDigits[0].trim();
-          }
-        }
-        
-        // Update if resolved
-        if (phone) {
-          console.log(`[Phone Migration] Backfilling order ${order.id} with phone_number: ${phone}`);
-          await prisma.order.update({
-            where: { id: order.id },
-            data: { phone_number: phone }
-          });
-          
-          if (order.bill && !order.bill.phone_number) {
-            await prisma.bill.update({
-              where: { id: order.bill.id },
-              data: { phone_number: phone }
+          if (session && session.email) {
+            await prisma.order.update({
+              where: { id: order.id },
+              data: { customer_email: session.email }
             });
-            console.log(`[Phone Migration] Backfilling bill ${order.bill.id} with phone_number: ${phone}`);
+            if (order.bill && !order.bill.customer_email) {
+              await prisma.bill.update({
+                where: { id: order.bill.id },
+                data: { customer_email: session.email }
+              });
+            }
           }
-        }
+        } catch {}
       }
+      console.log('[Email Migration] Backfill completed.');
     }
   } catch (err) {
-    console.error('[Phone Migration] Error during backfill:', err);
+    console.error('[Email Migration] Error during backfill:', err);
   }
 };
-runPhoneBackfillMigration();
+runEmailBackfillMigration();
 
 // DDL & Resequence Migration: Automatically drops the unique constraint on billNumber and re-indexes all bills daily-resetting starting from 0001
 const runResequenceMigration = async () => {
@@ -518,3 +518,5 @@ export default app;
 
 // Trigger nodemon reload for database schema changes
 // Restarting to flush pgbouncer pooler cache
+// Force restart to trigger git push script
+// Reload to apply latest bills.controller.ts deleteMany fix

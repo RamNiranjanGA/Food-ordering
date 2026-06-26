@@ -112,3 +112,165 @@ export function getCategoryTimingStatus(categoryName: string, date: Date = new D
   return { isOpen, label: slot.label, slot };
 }
 
+export function playNotificationSound(type: 'beep' | 'sms' = 'sms') {
+  try {
+    const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (type === 'beep') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + 0.15);
+    } else {
+      const playTone = (freq: number, start: number, duration: number) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.15, start);
+        gain.gain.exponentialRampToValueAtTime(0.01, start + duration - 0.05);
+        osc.start(start);
+        osc.stop(start + duration);
+      };
+      playTone(587.33, audioCtx.currentTime, 0.12); // D5
+      playTone(880, audioCtx.currentTime + 0.12, 0.22); // A5
+    }
+  } catch (err) {
+    console.error('AudioContext error:', err);
+  }
+}
+
+export function notifyCustomer(text: string) {
+  // 1. Text-to-speech voice notification
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoice = voices.find(v => v.lang.includes('en-IN') || v.lang.includes('en-US') || v.lang.startsWith('en'));
+      if (englishVoice) utterance.voice = englishVoice;
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      console.error('Speech synthesis failed:', e);
+    }
+  }
+
+  // 2. Browser native Notification
+  try {
+    if ('Notification' in window) {
+      if (Notification.permission === 'granted') {
+        new Notification('Kavitha Hotel', { body: text, icon: '/favicon.svg' });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            new Notification('Kavitha Hotel', { body: text, icon: '/favicon.svg' });
+          }
+        });
+      }
+    }
+  } catch (e) {
+    console.error('Native notification failed:', e);
+  }
+
+  // 3. Dynamic Visual Toast Notification
+  try {
+    const toastId = 'kh-customer-toast';
+    let container = document.getElementById(toastId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = toastId;
+      container.style.position = 'fixed';
+      container.style.top = '20px';
+      container.style.left = '50%';
+      container.style.transform = 'translateX(-50%)';
+      container.style.zIndex = '9999';
+      container.style.width = 'calc(100% - 32px)';
+      container.style.maxWidth = '380px';
+      container.style.display = 'flex';
+      container.style.flexDirection = 'column';
+      container.style.gap = '8px';
+      document.body.appendChild(container);
+    }
+
+    const toastCard = document.createElement('div');
+    toastCard.style.background = 'rgba(239, 68, 68, 0.95)';
+    toastCard.style.backdropFilter = 'blur(12px)';
+    toastCard.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+    toastCard.style.borderRadius = '16px';
+    toastCard.style.padding = '14px 16px';
+    toastCard.style.boxShadow = '0 10px 25px rgba(239, 68, 68, 0.3)';
+    toastCard.style.color = '#ffffff';
+    toastCard.style.fontFamily = 'system-ui, -apple-system, sans-serif';
+    toastCard.style.fontSize = '13px';
+    toastCard.style.fontWeight = '700';
+    toastCard.style.display = 'flex';
+    toastCard.style.alignItems = 'center';
+    toastCard.style.gap = '12px';
+    toastCard.style.transition = 'all 0.3s ease';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.style.width = '32px';
+    iconWrapper.style.height = '32px';
+    iconWrapper.style.borderRadius = '50%';
+    iconWrapper.style.background = 'rgba(255, 255, 255, 0.2)';
+    iconWrapper.style.display = 'flex';
+    iconWrapper.style.alignItems = 'center';
+    iconWrapper.style.justifyContent = 'center';
+    iconWrapper.style.flexShrink = '0';
+    iconWrapper.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+      </svg>
+    `;
+    
+    const textNode = document.createElement('div');
+    textNode.style.flexGrow = '1';
+    textNode.innerText = text;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.style.background = 'none';
+    closeBtn.style.border = 'none';
+    closeBtn.style.color = 'rgba(255, 255, 255, 0.6)';
+    closeBtn.style.cursor = 'pointer';
+    closeBtn.style.padding = '4px';
+    closeBtn.style.display = 'flex';
+    closeBtn.style.alignItems = 'center';
+    closeBtn.style.justifyContent = 'center';
+    closeBtn.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    `;
+    closeBtn.onclick = () => {
+      toastCard.style.opacity = '0';
+      toastCard.style.transform = 'scale(0.9)';
+      setTimeout(() => toastCard.remove(), 300);
+    };
+
+    toastCard.appendChild(iconWrapper);
+    toastCard.appendChild(textNode);
+    toastCard.appendChild(closeBtn);
+    container.appendChild(toastCard);
+
+    setTimeout(() => {
+      if (toastCard.parentNode) {
+        toastCard.style.opacity = '0';
+        toastCard.style.transform = 'scale(0.9)';
+        setTimeout(() => toastCard.remove(), 300);
+      }
+    }, 5000);
+  } catch (e) {
+    console.error('Visual toast insertion failed:', e);
+  }
+}
+

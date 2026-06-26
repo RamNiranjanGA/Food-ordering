@@ -29,6 +29,14 @@ export default function Home() {
           </Link>
 
           <Link 
+            to="/manager-login" 
+            className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors text-center shadow-sm"
+          >
+            <Shield size={18} />
+            Manager Dashboard
+          </Link>
+
+          <Link 
             to="/waiter-login" 
             className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition-colors text-center shadow-sm"
           >

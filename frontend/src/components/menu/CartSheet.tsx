@@ -11,9 +11,10 @@ interface Props {
   onOrderPlaced: (orderId: string) => void;
   menuItems: MenuItemWithCategory[];
   customerId: string | null;
+  selectedChairs?: string[];
 }
 
-export function CartSheet({ tableId, isOpen, onClose, onOrderPlaced, menuItems, customerId }: Props) {
+export function CartSheet({ tableId, isOpen, onClose, onOrderPlaced, menuItems, customerId, selectedChairs }: Props) {
   const { items, updateQuantity, getTotalPrice, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -48,19 +49,8 @@ export function CartSheet({ tableId, isOpen, onClose, onOrderPlaced, menuItems, 
           tableId,
           items,
           customerId: customerId || undefined,
-          notes: (() => {
-            const rawSession = localStorage.getItem(`kh_customer_session_${tableId}`);
-            let customerPhone = null;
-            if (rawSession) {
-              try {
-                customerPhone = JSON.parse(rawSession).phone;
-              } catch {}
-            }
-            if (customerPhone) {
-              return `Phone: ${customerPhone}${notes ? ` | Notes: ${notes}` : ''}`;
-            }
-            return notes || undefined;
-          })(),
+          notes: notes || undefined,
+          chairNumber: selectedChairs && selectedChairs.length > 0 ? selectedChairs.join(',') : 'C1',
         }),
       });
 

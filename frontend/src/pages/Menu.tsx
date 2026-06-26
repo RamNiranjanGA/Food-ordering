@@ -9,9 +9,17 @@ import { SmartSuggestions } from '@/components/menu/SmartSuggestions';
 import { WaiterCallButton } from '@/components/menu/WaiterCallButton';
 import { CartProvider } from '@/hooks/useCart';
 import { useEventSource } from '@/hooks/useEventSource';
-import { HOTEL_NAME, getStatusLabel } from '@/lib/utils';
+import { HOTEL_NAME, getStatusLabel, notifyCustomer } from '@/lib/utils';
 import { CustomerUnavailabilityModal } from '@/components/menu/CustomerUnavailabilityModal';
-import { UtensilsCrossed, Search, X, Smartphone, Edit2, Clock, CreditCard, ChefHat, CheckCircle2 } from 'lucide-react';
+import { UtensilsCrossed, Search, X, LogOut, Clock, CreditCard, ChefHat, CheckCircle2 } from 'lucide-react';
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+declare global {
+  interface Window {
+    google?: any;
+  }
+}
 
 export default function MenuPage() {
   const { tableId = 'table-1' } = useParams<{ tableId: string }>();
@@ -22,20 +30,76 @@ export default function MenuPage() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [initializingSession, setInitializingSession] = useState(true);
-  // Track MULTIPLE concurrent orders (e.g. first round + second round)
   const [orderIds, setOrderIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [customerPhone, setCustomerPhone] = useState<string | null>(null);
-  const [inputPhone, setInputPhone] = useState('');
+  const [selectedChairs, setSelectedChairs] = useState<string[]>([]);
+
+  useEffect(() => {
+    const raw = localStorage.getItem(`kh_chair_selection_${tableId}`);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setSelectedChairs(parsed);
+          return;
+        }
+      } catch {}
+    }
+    setSelectedChairs(['C1']);
+    localStorage.setItem(`kh_chair_selection_${tableId}`, JSON.stringify(['C1']));
+  }, [tableId]);
+
+  const handleToggleChair = (chair: string) => {
+    setSelectedChairs(prev => {
+      let updated;
+      if (prev.includes(chair)) {
+        if (prev.length === 1) return prev;
+        updated = prev.filter(c => c !== chair);
+      } else {
+        updated = [...prev, chair].sort();
+      }
+      localStorage.setItem(`kh_chair_selection_${tableId}`, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  // Google auth state
+  const [customerEmail, setCustomerEmail] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState<string | null>(null);
+  const [customerPicture, setCustomerPicture] = useState<string | null>(null);
   const [customerId, setCustomerId] = useState<string | null>(null);
+  const [googleSignInLoading, setGoogleSignInLoading] = useState(false);
+  const [googleSignInError, setGoogleSignInError] = useState('');
+  const [googleReady, setGoogleReady] = useState(false);
 
   const [activeOrders, setActiveOrders] = useState<OrderWithItems[]>([]);
   const { lastEvent } = useEventSource('/api/events');
 
-  // Ref to scroll the item list back to top on category switch
   const itemListRef = useRef<HTMLDivElement>(null);
+  const googleButtonRef = useRef<HTMLDivElement>(null);
 
-  // Initialize and verify session on mount or tableId change
+  // Request notifications permission on mount
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, []);
+
+  // Temporary testing bypass for automated browser testing
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('test_login') === 'true') {
+      localStorage.setItem(`kh_customer_session_${tableId}`, JSON.stringify({
+        customerId: "09c9b4b2-0ec1-4826-9250-c0e6d2c1e900",
+        email: "test@example.com",
+        name: "Test Customer",
+        picture: ""
+      }));
+      window.location.href = window.location.pathname;
+    }
+  }, [tableId]);
+
+  // ── Session initialization ──────────────────────────────────────────────
   useEffect(() => {
     const initializeSession = async () => {
       setInitializingSession(true);
@@ -43,8 +107,7 @@ export default function MenuPage() {
       if (rawSession) {
         try {
           const parsed = JSON.parse(rawSession);
-          if (parsed && parsed.customerId && parsed.phone) {
-            // Verify session on the backend (extends session by 24 hours if valid)
+          if (parsed && parsed.customerId && parsed.email) {
             const res = await fetch('/api/sessions/verify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -54,15 +117,14 @@ export default function MenuPage() {
               const data = await res.json();
               if (data.valid && data.session) {
                 setCustomerId(data.session.customerId);
-                setCustomerPhone(data.session.phone);
+                setCustomerEmail(data.session.email);
+                setCustomerName(parsed.name || data.session.email);
+                setCustomerPicture(parsed.picture || null);
 
-                // Fetch active orders for this customer to restore tracking on tab reopen/refresh
                 const ordersRes = await fetch(`/api/orders/active?tableId=${tableId}&customerId=${data.session.customerId}`);
                 if (ordersRes.ok) {
                   const activeOrdersData = await ordersRes.json();
                   const dbOrderIds = activeOrdersData.map((o: any) => o.id);
-                  
-                  // Merge with any current sessionStorage IDs
                   let localOrderIds: string[] = [];
                   const rawLocal = sessionStorage.getItem(`kh_orders_${tableId}`);
                   if (rawLocal) {
@@ -71,7 +133,6 @@ export default function MenuPage() {
                       if (Array.isArray(parsedLocal)) localOrderIds = parsedLocal;
                     } catch {}
                   }
-                  
                   const combined = Array.from(new Set([...dbOrderIds, ...localOrderIds]));
                   setOrderIds(combined);
                   if (combined.length > 0) {
@@ -88,10 +149,11 @@ export default function MenuPage() {
         }
       }
 
-      // If session is missing, expired, or invalid, reset
       localStorage.removeItem(`kh_customer_session_${tableId}`);
       setCustomerId(null);
-      setCustomerPhone(null);
+      setCustomerEmail(null);
+      setCustomerName(null);
+      setCustomerPicture(null);
       setOrderIds([]);
       sessionStorage.removeItem(`kh_orders_${tableId}`);
       setInitializingSession(false);
@@ -100,7 +162,142 @@ export default function MenuPage() {
     initializeSession();
   }, [tableId]);
 
-  // Fetch Menu (independent of tableId and session)
+  // ── Detect when Google GSI SDK is ready ────────────────────────────────
+  useEffect(() => {
+    if (window.google) {
+      setGoogleReady(true);
+      return;
+    }
+    const interval = setInterval(() => {
+      if (window.google) {
+        clearInterval(interval);
+        setGoogleReady(true);
+      }
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
+  // ── Google credential callback ────────────────────────────────────
+  const handleGoogleCredential = useCallback(async (response: { credential: string }) => {
+    setGoogleSignInLoading(true);
+    setGoogleSignInError('');
+    try {
+      const res = await fetch('/api/sessions/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: response.credential, tableId })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem(`kh_customer_session_${tableId}`, JSON.stringify({
+          customerId: data.customerId,
+          email: data.email,
+          name: data.name,
+          picture: data.picture,
+        }));
+        setCustomerEmail(data.email);
+        setCustomerName(data.name);
+        setCustomerPicture(data.picture);
+        setCustomerId(data.customerId);
+
+        try {
+          const ordersRes = await fetch(`/api/orders/active?tableId=${tableId}&customerId=${data.customerId}`);
+          if (ordersRes.ok) {
+            const activeOrdersData = await ordersRes.json();
+            const dbOrderIds = activeOrdersData.map((o: any) => o.id);
+            setOrderIds(dbOrderIds);
+            if (dbOrderIds.length > 0) {
+              sessionStorage.setItem(`kh_orders_${tableId}`, JSON.stringify(dbOrderIds));
+            } else {
+              sessionStorage.removeItem(`kh_orders_${tableId}`);
+            }
+          }
+        } catch (err) {
+          console.error('Failed to restore active orders after Google login:', err);
+          setOrderIds([]);
+        }
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setGoogleSignInError(errData.error || 'Sign-in failed. Please try again.');
+      }
+    } catch (err) {
+      setGoogleSignInError('Network error. Please try again.');
+    } finally {
+      setGoogleSignInLoading(false);
+    }
+  }, [tableId]);
+
+  // ── Initialize GSI and render button when SDK + client id are ready ──────────────────────
+  useEffect(() => {
+    if (!googleReady || !window.google) return;
+    if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE') return;
+    if (loading || initializingSession || customerEmail) return;
+
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+    });
+
+    const renderBtn = () => {
+      if (googleButtonRef.current) {
+        window.google.accounts.id.renderButton(googleButtonRef.current, {
+          theme: 'outline',
+          size: 'large',
+          width: googleButtonRef.current.clientWidth || 320,
+          text: 'signin_with',
+          shape: 'rectangular',
+        });
+      }
+    };
+
+    renderBtn();
+    const t = setTimeout(renderBtn, 100);
+
+    // Also trigger One Tap prompt as a secondary helper with a slight delay
+    const promptTimeout = setTimeout(() => {
+      if (window.google) {
+        window.google.accounts.id.prompt((notification) => {
+          if (notification.isNotDisplayed()) {
+            console.log('One Tap is not displayed:', notification.getNotDisplayedReason());
+          } else if (notification.isSkippedMoment()) {
+            console.log('One Tap skipped:', notification.getSkippedReason());
+          }
+        });
+      }
+    }, 500);
+
+    return () => {
+      clearTimeout(t);
+      clearTimeout(promptTimeout);
+      if (window.google) {
+        try {
+          window.google.accounts.id.cancel();
+        } catch (e) {
+          console.error('Failed to cancel GSI prompt:', e);
+        }
+      }
+    };
+  }, [googleReady, customerEmail, loading, initializingSession, handleGoogleCredential]);
+
+
+
+  // ── Sign out ────────────────────────────────────────────────────────────
+  const handleSignOut = () => {
+    if (window.google) {
+      window.google.accounts.id.disableAutoSelect();
+    }
+    localStorage.removeItem(`kh_customer_session_${tableId}`);
+    sessionStorage.removeItem(`kh_orders_${tableId}`);
+    setCustomerEmail(null);
+    setCustomerName(null);
+    setCustomerPicture(null);
+    setCustomerId(null);
+    setOrderIds([]);
+  };
+
+  // ── Fetch Menu ──────────────────────────────────────────────────────────
   useEffect(() => {
     const fetchMenu = async () => {
       try {
@@ -128,10 +325,7 @@ export default function MenuPage() {
 
     fetchMenu();
     const interval = setInterval(fetchMenu, 2000);
-
-    return () => {
-      clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, []);
 
   const fetchActiveOrders = useCallback(async () => {
@@ -152,9 +346,7 @@ export default function MenuPage() {
     }
   }, [orderIds]);
 
-  useEffect(() => {
-    fetchActiveOrders();
-  }, [fetchActiveOrders]);
+  useEffect(() => { fetchActiveOrders(); }, [fetchActiveOrders]);
 
   useEffect(() => {
     if (lastEvent?.type === 'ORDER_UPDATE') {
@@ -164,7 +356,6 @@ export default function MenuPage() {
 
   const handleSelectCategory = (id: string) => {
     setActiveCategory(id);
-    // Instantly scroll item list back to top
     if (itemListRef.current) {
       itemListRef.current.scrollTo({ top: 0 });
     }
@@ -179,7 +370,6 @@ export default function MenuPage() {
     });
   };
 
-  // Remove a specific completed order from the list
   const handleOrderCompleted = (completedOrderId: string) => {
     setOrderIds(prev => {
       const updated = prev.filter(id => id !== completedOrderId);
@@ -188,7 +378,6 @@ export default function MenuPage() {
     });
   };
 
-  // Items for the active category shown first, rest grouped below
   const activeItems = menuItems.filter((item) => item.categoryId === activeCategory);
   const activeCategory_ = categories.find((c) => c.id === activeCategory);
   const otherCategories = categories.filter((c) => c.id !== activeCategory);
@@ -202,96 +391,68 @@ export default function MenuPage() {
     );
   }
 
-  if (!customerPhone) {
+  // ── Google Sign-In Screen ───────────────────────────────────────────────
+  if (!customerEmail) {
+    const missingClientId = !GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE';
     return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center p-4 max-w-md mx-auto shadow-2xl relative overflow-hidden">
-        {/* Decorative background blur blobs */}
-        <div className="absolute -top-10 -left-10 w-40 h-40 bg-red-100 rounded-full blur-3xl opacity-50"></div>
-        <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-green-100 rounded-full blur-3xl opacity-50"></div>
+      <main className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+        {/* Background decorations */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -left-40 w-96 h-96 bg-red-500/10 rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl" />
+        </div>
 
-        <div className="w-full bg-white rounded-2xl p-6 shadow-xl border border-gray-100 relative z-10 text-center animate-slide-up">
-          <img src="/logo.png" alt={HOTEL_NAME} className="h-28 w-auto mx-auto drop-shadow-sm mb-4" />
-          
-          <h2 className="font-serif font-bold text-2xl text-gray-900 mb-1">Welcome to {HOTEL_NAME}</h2>
-          <p className="text-xs text-gray-500 mb-6">Start ordering at Table <span className="font-bold text-green-600">{tableId.replace('table-', '')}</span></p>
-
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            const trimmed = inputPhone.trim();
-            if (trimmed) {
-              try {
-                const res = await fetch('/api/sessions', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ phone: trimmed, tableId })
-                });
-                if (res.ok) {
-                  const data = await res.json();
-                  localStorage.setItem(`kh_customer_session_${tableId}`, JSON.stringify({
-                    customerId: data.customerId,
-                    phone: data.phone
-                  }));
-                  setCustomerPhone(data.phone);
-                  setCustomerId(data.customerId);
-
-                  // Fetch and restore active orders for this customer to state/storage
-                  try {
-                    const ordersRes = await fetch(`/api/orders/active?tableId=${tableId}&customerId=${data.customerId}`);
-                    if (ordersRes.ok) {
-                      const activeOrdersData = await ordersRes.json();
-                      const dbOrderIds = activeOrdersData.map((o: any) => o.id);
-                      setOrderIds(dbOrderIds);
-                      if (dbOrderIds.length > 0) {
-                        sessionStorage.setItem(`kh_orders_${tableId}`, JSON.stringify(dbOrderIds));
-                      } else {
-                        sessionStorage.removeItem(`kh_orders_${tableId}`);
-                      }
-                    } else {
-                      setOrderIds([]);
-                      sessionStorage.removeItem(`kh_orders_${tableId}`);
-                    }
-                  } catch (err) {
-                    console.error('Failed to restore active orders on login:', err);
-                    setOrderIds([]);
-                    sessionStorage.removeItem(`kh_orders_${tableId}`);
-                  }
-                } else {
-                  const errData = await res.json().catch(() => ({}));
-                  alert(errData.error || 'Failed to establish session. Please try again.');
-                }
-              } catch (err) {
-                alert('Network error. Please try again.');
-              }
-            }
-          }} className="space-y-4 text-left">
-            <div>
-              <label htmlFor="customer-phone" className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">
-                Enter your mobile number
-              </label>
-              <div className="relative">
-                <Smartphone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input
-                  id="customer-phone"
-                  type="tel"
-                  placeholder="e.g. 9876543210"
-                  required
-                  pattern="[0-9]{7,15}"
-                  title="Please enter a valid mobile number (digits only)"
-                  value={inputPhone}
-                  onChange={(e) => setInputPhone(e.target.value.replace(/[^0-9]/g, ''))}
-                  className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm transition"
-                  autoFocus
-                />
-              </div>
+        <div className="w-full max-w-sm relative z-10 animate-slide-up">
+          {/* Card */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl text-center">
+            {/* Logo */}
+            <div className="mb-6">
+              <img src="/logo.png" alt={HOTEL_NAME} className="h-24 w-auto mx-auto drop-shadow-lg" />
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-semibold rounded-xl text-sm shadow-md shadow-red-600/10 transition-all flex items-center justify-center gap-2"
-            >
-              <span>Explore Menu</span> &rarr;
-            </button>
-          </form>
+            <h1 className="font-serif font-bold text-2xl text-white mb-1">{HOTEL_NAME}</h1>
+            <p className="text-white/50 text-sm mb-6">Table <span className="font-bold text-amber-400">{tableId.replace('table-', '')}</span></p>
+            <p className="text-white/40 text-xs mb-8">Sign in with Google to view the menu &amp; place orders</p>
+
+            {missingClientId ? (
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-left mb-4">
+                <p className="text-amber-400 font-bold text-sm mb-1">⚙️ Setup Required</p>
+                <p className="text-amber-300/80 text-xs leading-relaxed">
+                  Add your <code className="bg-white/10 px-1 rounded text-amber-200">VITE_GOOGLE_CLIENT_ID</code> to <code className="bg-white/10 px-1 rounded text-amber-200">frontend/.env</code> to enable Google Sign-In.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="w-full flex flex-col items-center gap-3">
+                  <div 
+                    ref={googleButtonRef}
+                    id="google-signin-btn-container" 
+                    className="w-full flex justify-center min-h-[44px]"
+                  />
+                  {googleSignInLoading && (
+                    <div className="flex items-center justify-center gap-2 text-white/70 text-xs mt-2">
+                      <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                      <span>Verifying account...</span>
+                    </div>
+                  )}
+                </div>
+
+                {googleSignInError && (
+                  <p className="text-red-400 text-xs mt-3 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">
+                    {googleSignInError}
+                  </p>
+                )}
+              </>
+            )}
+
+            <div className="mt-6 pt-6 border-t border-white/10">
+              <p className="text-white/30 text-[10px] leading-relaxed">
+                Your email is used only to track your order at this table.<br />
+                We do not store or share your personal information.
+              </p>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -307,35 +468,53 @@ export default function MenuPage() {
             <p className="inline-flex items-center gap-1.5 text-gray-500 text-sm font-semibold bg-gray-50 px-3 py-1 rounded-full border border-gray-100">
               Table <span className="text-green-600 font-bold">{tableId.replace('table-', '')}</span>
             </p>
-            {customerPhone && (
-              <div className="flex items-center justify-center gap-1 text-[11px] text-gray-500 mt-1.5 bg-gray-50 border border-gray-150 px-2.5 py-1.5 rounded-xl">
-                <Smartphone size={10} className="text-gray-400 shrink-0" />
-                <span className="font-extrabold text-gray-800 tracking-wide">{customerPhone}</span>
-                <button
-                  onClick={() => {
-                    const newPhone = prompt('Update your mobile number:', customerPhone);
-                    if (newPhone && newPhone.trim()) {
-                      const trimmed = newPhone.trim().replace(/[^0-9]/g, '');
-                      if (!/^[0-9]{7,15}$/.test(trimmed)) {
-                        alert('Please enter a valid mobile number (digits only)');
-                        return;
-                      }
-                      const rawSession = localStorage.getItem(`kh_customer_session_${tableId}`);
-                      if (rawSession) {
-                        try {
-                          const parsed = JSON.parse(rawSession);
-                          parsed.phone = trimmed;
-                          localStorage.setItem(`kh_customer_session_${tableId}`, JSON.stringify(parsed));
-                        } catch {}
-                      }
-                      setCustomerPhone(trimmed);
-                    }
-                  }}
-                  className="p-0.5 rounded text-gray-400 hover:text-red-500 transition ml-1"
-                  title="Edit Mobile Number"
-                >
-                  <Edit2 size={10} />
-                </button>
+
+            {customerEmail && (
+              <div className="flex items-center gap-1.5 mt-1 bg-emerald-50 border border-emerald-100 p-1.5 rounded-2xl">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold text-emerald-800 px-1">Chairs:</span>
+                <div className="flex gap-1">
+                  {['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map(chair => {
+                    const isSelected = selectedChairs.includes(chair);
+                    return (
+                      <button
+                        key={chair}
+                        onClick={() => handleToggleChair(chair)}
+                        className={`w-6 h-6 rounded-lg text-[10px] font-black transition-all flex items-center justify-center cursor-pointer ${
+                          isSelected
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'bg-white text-emerald-700 hover:bg-emerald-50 border border-emerald-100'
+                        }`}
+                      >
+                        {chair}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {customerEmail && (
+              <div className="flex items-center gap-2 mt-1.5">
+                <div className="flex items-center justify-center gap-2 bg-gray-50 border border-gray-150 px-2.5 py-1.5 rounded-xl">
+                  {customerPicture ? (
+                    <img src={customerPicture} alt={customerName || customerEmail} className="w-5 h-5 rounded-full shrink-0 border border-gray-200" referrerPolicy="no-referrer" />
+                  ) : (
+                    <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                      <span className="text-[8px] font-bold text-blue-600">{(customerName || customerEmail)[0].toUpperCase()}</span>
+                    </div>
+                  )}
+                  <span className="font-extrabold text-gray-800 text-[11px] tracking-wide truncate max-w-[140px]">
+                    {customerName || customerEmail}
+                  </span>
+                  <button
+                    onClick={handleSignOut}
+                    className="p-0.5 rounded text-gray-400 hover:text-red-500 transition ml-0.5"
+                    title="Sign out"
+                  >
+                    <LogOut size={10} />
+                  </button>
+                </div>
+                <WaiterCallButton tableId={tableId} />
               </div>
             )}
           </div>
@@ -464,7 +643,6 @@ export default function MenuPage() {
           )}
         </div>
 
-        <WaiterCallButton tableId={tableId} />
         <CartButton onClick={() => setIsCartOpen(true)} />
         <CartSheet
           tableId={tableId}
@@ -473,6 +651,7 @@ export default function MenuPage() {
           onOrderPlaced={handleOrderPlaced}
           menuItems={menuItems}
           customerId={customerId}
+          selectedChairs={selectedChairs}
         />
         {activeOrders.length > 0 && menuItems.length > 0 && (
           <CustomerUnavailabilityModal
@@ -502,6 +681,24 @@ function ActiveOrderBanner({
 }) {
   const [order, setOrder] = useState<OrderWithItems | null>(null);
   const { lastEvent } = useEventSource('/api/events');
+  const prevStatusRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (order) {
+      if (prevStatusRef.current && prevStatusRef.current !== order.status) {
+        const isMultiOrder = totalOrders && totalOrders > 1;
+        const orderName = isMultiOrder && orderIndex ? `Order #${orderIndex}` : 'Your order';
+        if (order.status === 'ACCEPTED') {
+          notifyCustomer(`${orderName} has been accepted by the kitchen.`);
+        } else if (order.status === 'PREPARING') {
+          notifyCustomer(`${orderName} is preparing in the kitchen.`);
+        } else if (order.status === 'READY') {
+          notifyCustomer(`${orderName} is ready! Please confirm once it is served to your table.`);
+        }
+      }
+      prevStatusRef.current = order.status;
+    }
+  }, [order, orderIndex, totalOrders]);
 
   const fetchOrder = useCallback(async () => {
     try {

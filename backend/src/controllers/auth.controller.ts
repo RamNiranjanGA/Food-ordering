@@ -2,11 +2,12 @@ import { Request, Response } from 'express';
 import { AuthenticatedRequest, generateToken, AUTH_COOKIE_NAME } from '../middleware/auth.middleware.js';
 import { verifyTotp, generateCurrentTotp } from '../utils/totp.js';
 import { prisma } from '../lib/prisma.js';
+import bcrypt from 'bcryptjs';
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
 
 export async function login(req: Request, res: Response) {
-  const { username } = req.body;
+  const { username, password } = req.body;
 
   if (username === ADMIN_USERNAME) {
     try {
@@ -21,6 +22,44 @@ export async function login(req: Request, res: Response) {
     } catch (err) {
       console.error('TOTP flow error:', err);
       return res.status(500).json({ error: 'Failed to trigger verification' });
+    }
+  }
+
+  // Check if this username belongs to a Manager
+  if (username) {
+    try {
+      const manager = await prisma.manager.findUnique({
+        where: { username: username.trim() }
+      });
+
+      if (manager) {
+        if (!password) {
+          return res.status(400).json({ error: 'Password is required for Manager login' });
+        }
+        const isMatch = await bcrypt.compare(password, manager.passwordHash);
+        if (!isMatch) {
+          return res.status(401).json({ error: 'Invalid manager credentials' });
+        }
+
+        const token = generateToken(`manager:${manager.username}`);
+        
+        res.cookie(AUTH_COOKIE_NAME, token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 5 * 24 * 60 * 60 * 1000 // 5 days for Manager
+        });
+
+        return res.json({ 
+          success: true, 
+          role: 'manager', 
+          username: manager.username
+        });
+      }
+    } catch (err) {
+      console.error('Manager login lookup error:', err);
+      return res.status(500).json({ error: 'Internal server error during login' });
     }
   }
 
@@ -119,6 +158,32 @@ export async function getMe(req: AuthenticatedRequest, res: Response) {
       });
     }
 
+    if (username.startsWith('manager:')) {
+      const mgrUsername = username.replace('manager:', '');
+      const manager = await prisma.manager.findUnique({
+        where: { username: mgrUsername },
+        select: {
+          id: true,
+          username: true,
+          displayName: true,
+          createdAt: true,
+        }
+      });
+
+      if (!manager) {
+        return res.status(404).json({ error: 'Manager profile not found' });
+      }
+
+      return res.json({
+        id: manager.id,
+        username: manager.username,
+        displayName: manager.displayName,
+        createdAt: manager.createdAt,
+        role: 'manager',
+        email: `${manager.username}@kavitha.com`
+      });
+    }
+
     const waiter = await prisma.waiter.findUnique({
       where: { username },
       select: {
@@ -157,6 +222,10 @@ export async function updateMe(req: AuthenticatedRequest, res: Response) {
 
     if (username === 'admin') {
       return res.status(403).json({ error: 'Admin details cannot be modified' });
+    }
+
+    if (username.startsWith('manager:')) {
+      return res.status(403).json({ error: 'Manager details cannot be modified via this endpoint' });
     }
 
     if (!email || !email.trim()) {

@@ -1,6 +1,7 @@
 import { BellRing, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SSEEvent } from '@/types';
+import { playNotificationSound } from '@/lib/utils';
 
 interface WaiterAlertsProps {
   lastEvent: SSEEvent | null;
@@ -9,25 +10,44 @@ interface WaiterAlertsProps {
 export function WaiterAlerts({ lastEvent }: WaiterAlertsProps) {
   const [alerts, setAlerts] = useState<{tableId: string; tableNumber: number; time: Date}[]>([]);
 
+  // Request notifications permission on mount for the waiter
+  useEffect(() => {
+    if ('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     if (!lastEvent) return;
 
     if (lastEvent.type === 'WAITER_CALL') {
       const data = lastEvent.data as { tableId: string; tableNumber: number };
+      
       setAlerts(prev => {
         // Only add if not already calling
         if (!prev.find(a => a.tableId === data.tableId)) {
+          // Trigger native browser notification
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+              const notification = new Notification('Waiter Call Alert', {
+                body: `Table ${data.tableNumber} is calling for assistance!`,
+                icon: '/favicon.svg',
+                tag: `waiter-call-${data.tableId}`,
+                requireInteraction: true
+              });
+              notification.onclick = () => {
+                window.focus();
+                notification.close();
+              };
+            } catch (e) {
+              console.error('Failed to trigger native notification:', e);
+            }
+          }
           return [...prev, { ...data, time: new Date() }];
         }
         return prev;
       });
-      // Try to play sound
-      try {
-        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-        audio.play().catch(e => console.log('Audio autoplay blocked', e));
-      } catch (e) {
-        console.error('Audio initialization failed:', e);
-      }
+      playNotificationSound('sms');
     } else if (lastEvent.type === 'WAITER_DISMISS') {
         const data = lastEvent.data as { tableId: string };
         setAlerts(prev => prev.filter(a => a.tableId !== data.tableId));

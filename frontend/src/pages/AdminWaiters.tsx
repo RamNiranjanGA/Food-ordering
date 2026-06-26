@@ -28,6 +28,7 @@ interface Waiter {
 export default function AdminWaitersPage() {
   const [waiters, setWaiters] = useState<Waiter[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isForbidden, setIsForbidden] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Add Waiter states
@@ -78,6 +79,8 @@ export default function AdminWaitersPage() {
       if (res.ok) {
         const data = await res.json();
         setWaiters(data);
+      } else if (res.status === 403) {
+        setIsForbidden(true);
       }
     } catch (err) {
       console.error('Failed to load waiters:', err);
@@ -291,6 +294,18 @@ export default function AdminWaitersPage() {
     return (
       <div className="p-8 flex justify-center min-h-screen bg-gray-50 items-center">
         <Activity className="animate-spin text-red-600" size={32} />
+      </div>
+    );
+  }
+
+  if (isForbidden) {
+    return (
+      <div className="p-8 flex flex-col justify-center min-h-screen bg-gray-50 items-center text-center">
+        <AlertCircle className="text-red-500 mb-3 animate-pulse" size={48} />
+        <h3 className="text-xl font-bold text-gray-900 mb-1">Access Denied</h3>
+        <p className="text-gray-500 max-w-md">
+          You do not have the required permissions to view this page. Waiter management is restricted to Administrators and Managers.
+        </p>
       </div>
     );
   }
